@@ -11,7 +11,9 @@ const SITE = {
   projects: [
     {
       title: "Vlither",
-      description: "A fast desktop client for Slither.io. About 40 stars on GitHub.",
+      description: "A fast desktop client for Slither.io.",
+      repo: "for-loop9/vlither", // shows the live GitHub star count
+      stars: 40, // shown if GitHub can't be reached
       tech: "C, Vulkan",
       link: "https://github.com/for-loop9/vlither",
       image: "images/vlither.jpg",

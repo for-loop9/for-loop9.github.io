@@ -10,6 +10,23 @@
     return node;
   };
 
+  // Adds a star icon and count, then updates the count from GitHub.
+  function showStars(meta, p) {
+    const count = el("span", {}, String(p.stars ?? ""));
+    const badge = el("span", { class: "stars", title: "GitHub stars" });
+    badge.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6z"/></svg>';
+    badge.append(count, el("span", { class: "sr-only" }, " GitHub stars"));
+    badge.hidden = p.stars == null;
+    meta.append(badge);
+    fetch("https://api.github.com/repos/" + p.repo)
+      .then(res => (res.ok ? res.json() : Promise.reject()))
+      .then(data => {
+        count.textContent = data.stargazers_count.toLocaleString();
+        badge.hidden = false;
+      })
+      .catch(() => {}); // keep the number from data.js
+  }
+
   $("name").textContent = SITE.name;
   $("intro").textContent = SITE.intro;
   $("github").href = SITE.github;
@@ -18,12 +35,14 @@
   for (const p of SITE.projects) {
     const img = el("img", { src: p.image, alt: p.alt, width: 800, height: 500 });
     if (p.phoneCrop) img.style.setProperty("--phone-crop", p.phoneCrop);
+    const meta = el("p", { class: "meta" }, p.tech);
+    if (p.repo) showStars(meta, p);
     $("project-list").append(
       el("article", { class: "card" }, img,
         el("div", {},
           el("h3", {}, el("a", { href: p.link }, p.title)),
           el("p", {}, p.description),
-          el("p", { class: "meta" }, p.tech))));
+          meta)));
   }
 
   for (const r of SITE.research) {
